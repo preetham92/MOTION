@@ -1,31 +1,29 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Network Health Console</title>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#0f1b2d;--mute:#64748b;--line:#e3e8ef;--accent:#2563eb;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7;--row:#f8fafc;--act:#eff6ff;--code:#0f172a;--codeink:#e2e8f0}
+:root{color-scheme:light dark;--bg:#f4f6fa;--card:#fff;--ink:#0f1b2d;--mute:#64748b;--line:#e3e8ef;--accent:#2563eb;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7;--row:#f8fafc;--act:#eff6ff;--code:#0f172a;--codeink:#e2e8f0}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--ink:#e6ebf5;--mute:#8da0bd;--line:#223049;--accent:#60a5fa;--ok:#4ade80;--okbg:#0f3320;--bad:#f87171;--badbg:#3b1417;--warn:#fbbf24;--warnbg:#3a2a0b;--row:#16213a;--act:#15294d;--code:#070d19;--codeink:#cbd5e1}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
 .wrap{max-width:1300px;margin:0 auto;padding:24px 20px 60px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:20px}
 h1{margin:0;font-size:25px}.sub{color:var(--mute);font-size:13px}
-.grid{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(290px,340px) minmax(0,1fr);gap:20px;align-items:start}.grid>*{min-width:0}
 .panel,.dev,.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px}
-.panel{padding:18px;position:sticky;top:16px}
+.panel{padding:18px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .h{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 6px}.h:first-child{margin-top:0}
 .h a{color:var(--accent);text-transform:none;letter-spacing:0;cursor:pointer}
-select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--row);color:var(--ink);font:inherit}
+select,textarea,input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--row);color:var(--ink);font:inherit}
 textarea{resize:vertical;font-family:Consolas,monospace}
 .ck{display:flex;gap:9px;padding:6px 8px;border-radius:8px;cursor:pointer}.ck:hover{background:var(--row)}
-.ck span{display:flex;flex-direction:column;font-size:14px}.ck code{font-size:11.5px;color:var(--mute)}
+.ck span{display:flex;flex-direction:column;font-size:14px}.x{margin-left:auto;color:var(--mute);cursor:pointer;padding:0 4px}.x:hover{color:var(--bad)}.row{display:flex;gap:8px;margin-top:6px}.row input{flex:1;min-width:0}.ck code{font-size:11.5px;color:var(--mute)}.grip{color:var(--mute);cursor:grab;font-style:normal;letter-spacing:-2px;align-self:center}
 button{width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:600 15px inherit;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}button.alt{background:var(--row);color:var(--ink);border:1px solid var(--line);width:auto;padding:8px 16px;margin:0 10px 0 0;font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
 .kpi{padding:12px 16px}.kpi span{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.kpi b{display:block;font-size:26px;line-height:1.2}
 .dev{margin-bottom:18px;overflow:hidden}
-.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:18px}
 .pill{padding:2px 11px;border-radius:99px;font-size:12px;font-weight:600;margin-left:6px}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.failed,.pill.bad{background:var(--badbg);color:var(--bad)}.pill.attention,.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.running{background:var(--row);color:var(--mute)}
@@ -42,18 +40,68 @@ td.a{color:var(--ok);font-weight:600}td.b{color:var(--mute)}
 .mono{font-family:Consolas,monospace}.sm{color:var(--mute);font-size:12.5px}
 .badge{padding:1px 9px;border-radius:6px;font-size:12px;font-weight:600;background:var(--row);border:1px solid var(--line)}
 pre{background:var(--code);color:var(--codeink);padding:13px;border-radius:10px;overflow:auto;font:12.5px/1.5 Consolas,monospace;margin:10px 0 0;max-height:420px}
-.err{padding:16px 18px;color:var(--bad)}#actions{margin-top:16px}
+.err{padding:16px 18px;color:var(--bad)}#actions{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.end{margin-left:auto;display:flex;align-items:center;gap:4px;font-style:normal}.end .x{margin-left:0}
+.mv{display:none;font-style:normal}.mv a{padding:5px 9px;border:1px solid var(--line);border-radius:7px;color:var(--mute);cursor:pointer;font-size:12px;user-select:none}
+.ck code,summary code{overflow-wrap:anywhere}summary{overflow-wrap:anywhere}pre{max-width:100%}
+/* Desktop/laptop fit: scale the side panel with viewport height so it fits without a scrollbar */
+@media(min-width:1001px){
+  .wrap{padding-top:clamp(8px,2vh,24px);padding-bottom:clamp(16px,4vh,60px)}
+  header{margin-bottom:clamp(6px,1.6vh,20px)}
+  h1{font-size:clamp(19px,2.8vh,25px)}
+  .panel{padding:clamp(8px,1.7vh,18px) clamp(10px,1.4vh,18px);top:clamp(6px,1.5vh,16px);max-height:calc(100vh - clamp(12px,3vh,32px));overflow-y:auto;overflow-x:hidden}
+  .grid{grid-template-columns:minmax(400px,460px) minmax(0,1fr)}
+  #cmds{column-count:2;column-gap:10px}
+  #cmds .ck{break-inside:avoid;-webkit-column-break-inside:avoid}
+  .panel{scrollbar-width:none;-ms-overflow-style:none}
+  .panel::-webkit-scrollbar{display:none}
+  .panel .h{margin:clamp(5px,1.3vh,14px) 0 clamp(3px,.6vh,6px);font-size:clamp(10.5px,1.4vh,12px)}
+  .panel .h:first-child{margin-top:0}
+  .panel select,.panel input[type=text]{padding:clamp(4px,.9vh,9px) 10px;font-size:clamp(12.5px,1.7vh,15px)}
+  .panel textarea{padding:clamp(4px,.9vh,9px) 10px;font-size:clamp(12.5px,1.7vh,15px);height:clamp(40px,7vh,72px);min-height:40px}
+  .panel .ck{padding:clamp(2px,.55vh,6px) 8px;gap:8px}
+  .panel .ck span{font-size:clamp(12px,1.65vh,14px);line-height:1.3}
+  .panel .ck code{font-size:clamp(10px,1.35vh,11.5px);line-height:1.25}
+  .panel button{margin-top:clamp(6px,1.4vh,14px);padding:clamp(6px,1.2vh,11px);font-size:clamp(13px,1.8vh,15px)}
+  .panel button.alt{padding:clamp(5px,.9vh,8px) 14px;margin:0}
+  .panel .sub{font-size:clamp(11px,1.5vh,13px);line-height:1.35}
+  .panel #plan,.panel #msg{margin-top:clamp(3px,.8vh,8px)!important}
+  .panel #plan:empty,.panel #msg:empty{display:none}
+}
+@media(max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static;max-height:none;overflow:visible}
+  #cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 12px}
+}
+@media(hover:none),(max-width:700px){.mv{display:inline-flex;gap:4px}.grip{display:none}}
+@media(pointer:coarse){.ck{padding:10px 8px}input[type=checkbox]{width:20px;height:20px;flex:none}button,.h a{min-height:40px}.h a{display:inline-flex;align-items:center}}
+@media(max-width:700px){
+  .wrap{padding:14px 12px 40px}h1{font-size:21px}
+  .panel{padding:14px}#cmds{display:block}
+  select,textarea,input[type=text]{font-size:16px}
+  .kpi{padding:10px 12px}.kpi b{font-size:22px}
+  .dh{padding:12px 14px}.dh h2{font-size:16px}details.cmd{padding:10px 12px}
+  table{font-size:12.5px}th,td{padding:6px 8px}pre{font-size:12px;padding:10px;max-height:320px}
+  .th{gap:6px}.row{flex-wrap:wrap}.row button{width:100%}
+}
 </style></head><body><div class="wrap">
 <header><h1>Network Health Console</h1><span class="sub">Read-only checks &middot; Juniper Junos</span></header>
 <div class="grid">
   <aside class="panel">
     <div class="h">Device type</div>
     <select id="type"><option value="router">Router</option><option value="switch">Switch</option></select>
-    <div class="h">Commands <a id="all">select all</a></div>
+    <div class="h">Commands <span><a id="rst">reset order</a> &middot; <a id="all">select all</a></span></div>
+    <div class="sub" style="margin:-2px 0 6px">Drag <b>&#8942;&#8942;</b> to reorder. Commands run top to bottom.</div>
     <div id="cmds"></div>
-    <div class="h">Device IPs (comma separated)</div>
+    <div class="h">Custom command</div>
+    <input type="text" id="custom" class="mono" placeholder="show interfaces xe-0/2/3 | match speed">
+    <div class="row"><input type="text" id="cname" placeholder="Name (optional)"><button class="alt" id="addcat" style="margin:0;white-space:nowrap">Add to catalog</button></div>
+    <div class="sub" style="margin-top:6px">Runs with the ticked commands. Read-only <b>show</b> commands only; use <b>{port}</b> to take the port from the port box.</div>
+    <div id="portbox" style="display:none"><div class="h">Port(s) for port commands</div><input type="text" id="port" class="mono" placeholder="xe-0/2/3, xe-0/2/4"></div>
+    <div class="h" id="iplabel">Router IPs (comma separated)</div>
     <textarea id="ips" rows="3" placeholder="10.0.0.1, 10.0.0.2"></textarea>
     <button id="run">Run checks</button>
+    <div id="plan" class="sub" style="margin-top:8px"></div>
     <div id="msg" class="sub" style="margin-top:8px"></div>
   </aside>
   <main>
@@ -69,38 +117,79 @@ const arr=x=>x==null?[]:[].concat(x);
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const label={ok:"Healthy",attention:"Attention",failed:"Failed",running:"Running…"};
 let cat={},texts=[],stat={},saved="";
+let cur="router";const st={router:{ips:"",on:null},switch:{ips:"",on:null}};
 
-const drawCmds=()=>{$("#cmds").innerHTML=arr(cat[$("#type").value]).map((c,i)=>`<label class="ck"><input type="checkbox" value="${esc(c.id)}" ${i==0?"checked":""}><span>${esc(c.label)}<code>${esc(c.cmd)}</code></span></label>`).join("")};
-$("#type").onchange=drawCmds;
-$("#all").onclick=()=>{const b=[...document.querySelectorAll("#cmds input")],on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on)};
-api("/api/commands").then(c=>{cat=c;drawCmds()}).catch(()=>$("#msg").textContent="Cannot reach the backend. Is the PowerShell script running?");
+const syncPort=()=>{
+  const here=[...document.querySelectorAll("#cmds input:checked")].some(i=>i.dataset.p=="1");
+  const other=["router","switch"].filter(t=>t!==cur).some(t=>st[t].on&&arr(cat[t]).some(c=>c.param&&st[t].on.has(c.id)));
+  $("#portbox").style.display=here||other||/\{port\}/.test($("#custom").value)?"block":"none"};
+const ordKey=()=>"order:"+$("#type").value;
+const getOrd=()=>{try{return JSON.parse(localStorage.getItem(ordKey())||"[]")}catch(e){return[]}};
+const setOrd=a=>{try{localStorage.setItem(ordKey(),JSON.stringify(a))}catch(e){}};
+const sorted=l=>{const o=getOrd(),r=id=>{const i=o.indexOf(id);return i<0?1e6:i};return [...l].sort((a,b)=>r(a.id)-r(b.id))};
+const drawCmds=on=>{$("#cmds").innerHTML=sorted(arr(cat[$("#type").value])).map((c,i)=>`<label class="ck" draggable="true"><i class="grip">&#8942;&#8942;</i><input type="checkbox" value="${esc(c.id)}" data-p="${c.param?1:0}" ${(on?on.has(c.id):i==0)?"checked":""}><span>${esc(c.label)}${c.param?" (needs port)":""}<code>${esc(c.cmd)}</code></span><em class="end"><em class="mv"><a data-d="-1" title="Move up">▲</a><a data-d="1" title="Move down">▼</a></em>${c.custom?`<a class="x" data-id="${esc(c.id)}" title="Remove from catalog">✕</a>`:""}</em></label>`).join("");syncPort()};
+$("#type").onchange=()=>{saveCur();cur=$("#type").value;$("#ips").value=st[cur].ips;$("#iplabel").textContent=(cur=="router"?"Router":"Switch")+" IPs (comma separated)";drawCmds(st[cur].on);showPlan()};$("#cmds").onchange=syncPort;
+$("#all").onclick=()=>{const b=[...document.querySelectorAll("#cmds input")],on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on);syncPort()};
+api("/api/commands").then(c=>{cat=c;drawCmds();syncPort()}).catch(()=>$("#msg").textContent="Cannot reach the backend. Is the PowerShell script running?");
 
+let drag=null;
+$("#cmds").addEventListener("dragstart",e=>{drag=e.target.closest(".ck");if(drag){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","x");drag.style.opacity=.4}});
+$("#cmds").addEventListener("dragover",e=>{e.preventDefault();const t=e.target.closest(".ck");if(!drag||!t||t===drag)return;const r=t.getBoundingClientRect();t.parentNode.insertBefore(drag,e.clientY>r.top+r.height/2?t.nextSibling:t)});
+$("#cmds").addEventListener("dragend",()=>{if(drag){drag.style.opacity="";drag=null;setOrd([...document.querySelectorAll("#cmds input")].map(i=>i.value))}});
+$("#rst").onclick=()=>{setOrd([]);drawCmds(checked())};
+const checked=()=>new Set([...document.querySelectorAll("#cmds input:checked")].map(i=>i.value));
+const reload=on=>api("/api/commands").then(c=>{cat=c;drawCmds(on)});
+$("#custom").oninput=syncPort;
+$("#addcat").onclick=async()=>{
+  const r=await api("/api/custom/add",{type:$("#type").value,label:$("#cname").value,cmd:$("#custom").value});
+  if(r.error){$("#msg").textContent=r.error;return}
+  const on=checked();on.add(r.id);await reload(on);$("#custom").value="";$("#cname").value="";$("#msg").textContent="Added to the catalog.";
+};
+$("#cmds").addEventListener("click",async e=>{const x=e.target.closest(".x");if(!x)return;e.preventDefault();
+  if(!confirm("Remove this command from the catalog?"))return;
+  await api("/api/custom/delete",{type:$("#type").value,id:x.dataset.id});reload(checked())});
+$("#cmds").addEventListener("click",e=>{const m=e.target.closest(".mv a");if(!m)return;e.preventDefault();
+  const r=m.closest(".ck"),d=+m.dataset.d,t=d<0?r.previousElementSibling:r.nextElementSibling;if(!t)return;
+  d<0?r.parentNode.insertBefore(r,t):r.parentNode.insertBefore(t,r);
+  setOrd([...document.querySelectorAll("#cmds input")].map(i=>i.value))});
+const uniq=v=>[...new Set(v.split(",").map(x=>x.trim()).filter(Boolean))];
+const saveCur=()=>{st[cur].ips=$("#ips").value;st[cur].on=checked()};
+const jobsFor=t=>({ips:uniq(st[t].ips),ids:st[t].on?[...st[t].on]:[]});
+const showPlan=()=>{saveCur();const p=["router","switch"].map(t=>[t,jobsFor(t)]).filter(([,j])=>j.ips.length).map(([t,j])=>`${t=="router"?"Router":"Switch"}: ${j.ips.length} device${j.ips.length>1?"s":""} × ${j.ids.length} command${j.ids.length==1?"":"s"}`);$("#plan").textContent=p.length?"Will run → "+p.join(" · "):""};
+document.querySelector(".panel").addEventListener("input",showPlan);document.querySelector(".panel").addEventListener("change",showPlan);
 const kpis=n=>{$("#kpis").innerHTML=[["Devices",n,""],["Healthy",stat.ok,"var(--ok)"],["Attention",stat.attention,"var(--warn)"],["Failed",stat.failed,"var(--bad)"]].map(([k,v,c])=>`<div class="kpi"><span>${k}</span><b style="color:${c}">${v}</b></div>`).join("")};
 
 const routeTable=t=>{let last="";return `<div class="th"><b class="mono">${esc(t.name)}</b>${[["Destinations",t.dest],["Routes",t.routes],["Active",t.active],["Holddown",t.hold,t.hold>0],["Hidden",t.hidden,t.hidden>0]].map(([k,v,w])=>`<span class="chip${w?" warn":""}">${k} <b>${Number(v).toLocaleString()}</b></span>`).join("")}</div><div class="scroll"><table><thead><tr>${["Prefix","State","Protocol","Pref","Age","Next hop","Interface","Details"].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${arr(t.rows).map(r=>{const p=r.prefix===last?"":r.prefix;last=r.prefix;return `<tr class="${r.active?"act":""}"><td class="mono">${esc(p)}</td><td class="${r.active?"a":"b"}">${r.active?"● Active":"Backup"}</td><td><span class="badge">${esc(r.proto)}</span></td><td>${esc(r.pref)}</td><td>${esc(r.age)}</td><td class="mono">${esc(r.nextHop)}</td><td class="mono">${esc(r.via)}</td><td class="sm">${esc([r.extra,r.asPath&&"AS path: "+r.asPath].filter(Boolean).join(" | "))}</td></tr>`}).join("")}</tbody></table></div>`};
 
 const cmdBlock=c=>`<details open class="cmd"><summary>${esc(c.label)}<code>${esc(c.cmd)}</code>${c.exit!==0?`<span class="pill bad">exit ${c.exit}</span>`:c.attention?`<span class="pill warn">attention</span>`:""}</summary>${arr(c.tables).length?arr(c.tables).map(routeTable).join(""):`<pre>${esc(c.output||"(no output)")}</pre>`}</details>`;
 
-const head=(ip,s,sec)=>`<div class="dh"><h2>${esc(ip)}</h2><div class="sub">${sec!=null?sec+"s":""}<span class="pill ${s}">${label[s]}</span></div></div>`;
+const head=(ip,s,sec,t)=>`<div class="dh"><h2>${esc(ip)} <span class="badge">${esc(t||"")}</span></h2><div class="sub">${sec!=null?sec+"s":""}<span class="pill ${s}">${label[s]}</span></div></div>`;
 
 $("#run").onclick=async()=>{
-  const ips=[...new Set($("#ips").value.split(",").map(s=>s.trim()).filter(Boolean))];
-  const ids=[...document.querySelectorAll("#cmds input:checked")].map(i=>i.value);
-  if(!ips.length||!ids.length){$("#msg").textContent="Enter at least one IP and tick at least one command.";return}
-  const runId=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14),type=$("#type").value;
+  saveCur();
+  const custom=$("#custom").value.trim(),port=$("#port").value.trim(),work=[];
+  for(const t of ["router","switch"]){
+    const {ips,ids}=jobsFor(t);if(!ips.length)continue;
+    if(!ids.length&&!custom){$("#msg").textContent=`Tick a ${t} command or type a custom one.`;return}
+    const needP=arr(cat[t]).some(c=>c.param&&ids.includes(c.id))||/\{port\}/.test(custom);
+    if(needP&&!port){$("#msg").textContent=`Enter the port(s) for the ${t} port commands, e.g. xe-0/2/3.`;return}
+    ips.forEach(ip=>work.push({ip,type:t,ids}));
+  }
+  if(!work.length){$("#msg").textContent="Enter at least one device IP.";return}
+  const runId=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
   texts=[];saved="";stat={ok:0,attention:0,failed:0};
-  $("#out").innerHTML="";$("#actions").innerHTML="";$("#msg").textContent="";$("#run").disabled=true;kpis(ips.length);
-  for(const [i,ip] of ips.entries()){
-    $("#out").insertAdjacentHTML("beforeend",`<section class="dev" id="d${i}">${head(ip,"running")}</section>`);
+  $("#out").innerHTML="";$("#actions").innerHTML="";$("#msg").textContent="";$("#run").disabled=true;kpis(work.length);
+  for(const [i,w] of work.entries()){
+    $("#out").insertAdjacentHTML("beforeend",`<section class="dev" id="d${i}">${head(w.ip,"running",null,w.type)}</section>`);
     let r;
-    try{r=await api("/api/run",{device:ip,type,commands:ids,runId})}catch(e){r={error:String(e)}}
-    if(r.error)r={status:"failed",commands:[],seconds:0,text:`DEVICE: ${ip}\nERROR: ${r.error}\n`,err:r.error};
+    try{r=await api("/api/run",{device:w.ip,type:w.type,commands:w.ids,custom,port,runId})}catch(e){r={error:String(e)}}
+    if(r.error)r={status:"failed",commands:[],seconds:0,text:`DEVICE: ${w.ip}\nERROR: ${r.error}\n`,err:r.error};
     stat[r.status]++;texts.push(r.text);if(r.file)saved=r.file;
-    $("#d"+i).innerHTML=head(ip,r.status,r.seconds)+(r.err?`<div class="err">${esc(r.err)}</div>`:arr(r.commands).map(cmdBlock).join(""));
-    kpis(ips.length);
+    $("#d"+i).innerHTML=head(w.ip,r.status,r.seconds,w.type)+(r.err?`<div class="err">${esc(r.err)}</div>`:arr(r.commands).map(cmdBlock).join(""));
+    kpis(work.length);
   }
   $("#run").disabled=false;
   $("#actions").innerHTML=`<button class="alt" id="dl">Download .txt</button><span class="sub">${saved?"Saved on this PC: "+esc(saved):""}</span>`;
-  $("#dl").onclick=()=>{const b=new Blob([`NETWORK HEALTH REPORT\nGenerated: ${new Date().toLocaleString()}\nDevices: ${ips.length}\n\n`+texts.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`health_report_${runId}.txt`;a.click()};
+  $("#dl").onclick=()=>{const b=new Blob([`NETWORK HEALTH REPORT\nGenerated: ${new Date().toLocaleString()}\nDevices: ${work.length}\n\n`+texts.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`health_report_${runId}.txt`;a.click()};
 };
 </script></body></html>

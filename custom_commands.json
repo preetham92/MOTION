@@ -1,0 +1,26 @@
+﻿{
+    "switch":  [
+                   {
+                       "label":  "port4host1",
+                       "cmd":  "show interfaces descriptions | match host1",
+                       "id":  "c9aa3d4db"
+                   },
+                   {
+                       "label":  "port4host2",
+                       "cmd":  "show interfaces descriptions | match host2",
+                       "id":  "c6cba062b"
+                   }
+               ],
+    "router":  [
+                   {
+                       "label":  "Router health",
+                       "cmd":  "show chassis routing-engine",
+                       "id":  "c8499bef1"
+                   },
+                   {
+                       "label":  "show interfaces descriptions",
+                       "cmd":  "show interfaces descriptions",
+                       "id":  "c0316a9cf"
+                   }
+               ]
+}
